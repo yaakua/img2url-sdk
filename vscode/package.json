@@ -1,0 +1,36 @@
+{
+  "name": "img2url-net",
+  "displayName": "img2url.net for Markdown",
+  "publisher": "img2url-net",
+  "version": "0.1.0",
+  "description": "Upload a local image to img2url.net and insert a Markdown link",
+  "homepage": "https://img2url.net/",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.101.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./main.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "img2url.insert",
+        "title": "Img2URL: Upload Image and Insert Markdown"
+      }
+    ]
+  },
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yaakua/img2url-sdk.git"
+  },
+  "bugs": {
+    "url": "https://github.com/yaakua/img2url-sdk/issues"
+  }
+}

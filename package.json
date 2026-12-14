@@ -1,0 +1,49 @@
+{
+  "name": "img2url-net",
+  "version": "0.1.0",
+  "description": "Upload images to img2url.net, embed in Markdown and send images to Notion",
+  "homepage": "https://img2url.net/",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    }
+  },
+  "bin": {
+    "img2url-net": "cli.js",
+    "img2url-mcp": "mcp/server.js"
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "cli.js",
+    "mcp/server.js"
+  ],
+  "scripts": {
+    "test": "node --test test.js"
+  },
+  "keywords": [
+    "img2url",
+    "image-hosting",
+    "markdown",
+    "notion",
+    "image-upload"
+  ],
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^3.25.76"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yaakua/img2url-sdk.git"
+  },
+  "bugs": {
+    "url": "https://github.com/yaakua/img2url-sdk/issues"
+  },
+  "mcpName": "io.github.yaakua/img2url-net"
+}

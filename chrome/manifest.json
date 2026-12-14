@@ -1,0 +1,1 @@
+{"manifest_version":3,"name":"Img2URL Screenshot","version":"0.1.0","description":"Preview a screenshot, copy it and open img2url.net to upload it yourself.","permissions":["activeTab","clipboardWrite"],"action":{"default_popup":"popup.html"},"homepage_url":"https://img2url.net/"}

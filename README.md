@@ -6,7 +6,7 @@ Upload an image to [img2url.net](https://img2url.net/) from Node, Python, an edi
 
 ## Local installation
 
-Use Node 22+, run `npm ci` then `npm test`. Install the generated tarball with `npm install -g ./dist/img2url-net-0.1.0.tgz`. Inject IMG2URL_KEY from your secret manager into the process environment. A developer account with API access is required. Never put a key in client-side code, settings files, shared workspaces or prompts. The SDK targets the v1 multipart API. Live account access and hosted MCP availability need verification before release.
+Use Node 22+, run `npm ci` then `npm test`. Install the generated tarball with `npm install -g ./dist/img2url-net-0.1.1.tgz`. Inject IMG2URL_KEY from your secret manager into the process environment. An active Pro account and a personal API key from the Developers page are required for API calls. Never put a key in client-side code, settings files, shared workspaces or prompts. The SDK targets the v1 multipart API. Live account access and hosted MCP availability need verification before release.
 
     img2url-net photo.jpg
 
@@ -33,9 +33,9 @@ Run sh build.sh with Bun and zip installed. For desktop editors launch the app w
 
 - VS Code: install the VSIX, open a note and run Img2URL: Upload Image and Insert Markdown. Select an image to publish it.
 - Obsidian desktop: copy manifest.json and main.js into .obsidian/plugins/img2url-net in the vault. Enable the community plugin and invoke its upload command. Selecting a file publishes it.
-- Chrome / Edge: load the chrome directory unpacked. Click the toolbar icon to preview the visible tab, then copy and open the site. Paste and confirm the upload there. No developer key needed.
+- Chrome / Edge: load the chrome directory unpacked. Click the toolbar icon to preview the visible tab, then send it to the site. Keep the popup open until the new tab activates. Confirm the upload there. No developer key needed.
 - Python: see python/README.md. Build with python3 -m pip wheel --no-deps ./python -w dist.
 
 ## Privacy
 
-The screenshot stays local until you paste it on the site. The editor integrations send selected files via HTTPS to img2url.net. The SDK does not save tokens, collect telemetry or retain local file history. Hosted files remain subject to the site's policies.
+The screenshot stays local until you click Send. The scripting permission fills only the upload picker at https://img2url.net/ in a newly opened tab. No clipboard access or automatic publication. The editor integrations send selected files via HTTPS to img2url.net. The SDK does not save tokens, collect telemetry or retain local file history. Hosted files remain subject to the site's policies.

@@ -2,30 +2,7 @@
 var import_obsidian = require("obsidian");
 
 // index.js
-var import_promises = require("node:fs/promises");
-var import_node_path = require("node:path");
-var import_node_crypto = require("node:crypto");
-var types = { png: "png", jpg: "jpeg", jpeg: "jpeg", webp: "webp", avif: "avif", gif: "gif" };
-async function request(url, token, init = {}) {
-  if (!token)
-    throw Error("Missing API token");
-  const res = await fetch(url, { ...init, redirect: "error", signal: AbortSignal.timeout(90000), headers: { ...init.headers, Authorization: "Bearer " + token } });
-  if (!res.ok)
-    throw Error("HTTP " + res.status + " from " + new URL(url).hostname);
-  return res.json();
-}
-async function upload(file, { key = process.env.IMG2URL_KEY, operationKey = import_node_crypto.randomUUID() } = {}) {
-  const type = types[import_node_path.extname(file).slice(1).toLowerCase()];
-  if (!type || typeof type !== "string")
-    throw Error("Choose PNG, JPEG, WebP, GIF or AVIF");
-  return uploadBytes(await import_promises.readFile(file), type, { key, operationKey });
-}
-async function uploadBytes(bytes, type, { key = process.env.IMG2URL_KEY, operationKey = import_node_crypto.randomUUID() } = {}) {
-  if (!Object.values(types).includes(type))
-    throw Error("Unsupported format");
-  const data = new FormData;
-  data.set("file", new Blob([bytes], { type: "image/" + type }), "image." + type);
-  const result = await request("https://img2url.net/v1/uploads", key, { method: "POST", headers: { "Idempotency-Key": operationKey }, body: data });
+function readyImage(result) {
   if (result.status !== "ready" || !result.snippets?.directUrl)
     throw Error("Image not ready: " + String(result.status));
   const url = new URL(result.snippets.directUrl);
@@ -34,8 +11,48 @@ async function uploadBytes(bytes, type, { key = process.env.IMG2URL_KEY, operati
   return { url: url.href, publicId: result.publicId, revision: result.revision };
 }
 
+// obsidian/transport.js
+var import_node_https = require("node:https");
+async function sendImage(bytes, format, key, operationKey) {
+  if (!key)
+    throw Error("Missing IMG2URL_KEY");
+  const form = new FormData;
+  form.set("file", new Blob([bytes], { type: "image/" + format }), "image." + format);
+  const body = new Response(form);
+  const payload = Buffer.from(await body.arrayBuffer());
+  return new Promise((resolve, reject) => {
+    const req = import_node_https.request("https://img2url.net/v1/uploads", {
+      method: "POST",
+      signal: AbortSignal.timeout(90000),
+      headers: {
+        Authorization: "Bearer " + key,
+        "Idempotency-Key": operationKey,
+        "Content-Type": body.headers.get("content-type"),
+        "Content-Length": payload.length
+      }
+    }, (res) => {
+      let text = "";
+      res.setEncoding("utf8");
+      res.on("error", reject);
+      res.on("data", (chunk) => {
+        text += chunk;
+      });
+      res.on("end", () => {
+        if (res.statusCode !== 200)
+          return reject(Error("Upload HTTP " + res.statusCode));
+        try {
+          resolve(JSON.parse(text));
+        } catch {
+          reject(Error("Invalid upload response"));
+        }
+      });
+    });
+    req.on("error", reject);
+    req.end(payload);
+  });
+}
+
 // obsidian/source.js
-var import_electron = require("electron");
 module.exports = class extends import_obsidian.Plugin {
   onload() {
     this.addCommand({ id: "insert-image", name: "Upload a public image and insert Markdown", editorCallback: (editor, view) => {
@@ -48,7 +65,10 @@ module.exports = class extends import_obsidian.Plugin {
         if (!file)
           return;
         try {
-          const { url } = await upload(import_electron.webUtils.getPathForFile(file));
+          const format = file.name.split(".").pop().toLowerCase().replace(/^jpg$/, "jpeg");
+          if (!["png", "jpeg", "webp", "gif", "avif"].includes(format))
+            throw Error("Unsupported format");
+          const { url } = readyImage(await sendImage(await file.arrayBuffer(), format, process.env.IMG2URL_KEY, crypto.randomUUID()));
           if (view.file !== target) {
             new import_obsidian.Notice("Note changed. Uploaded link: " + url, 15000);
             return;

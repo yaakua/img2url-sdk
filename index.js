@@ -18,6 +18,9 @@ export async function uploadBytes(bytes,type,{key=process.env.IMG2URL_KEY,operat
  const data=new FormData()
  data.set('file',new Blob([bytes],{type:'image/'+type}),'image.'+type)
  const result=await request('https://img2url.net/v1/uploads',key,{method:'POST',headers:{'Idempotency-Key':operationKey},body:data})
+ return readyImage(result)
+}
+export function readyImage(result){
  if(result.status!=='ready'||!result.snippets?.directUrl)throw Error('Image not ready: '+String(result.status))
  const url=new URL(result.snippets.directUrl)
  if(url.protocol!=='https:')throw Error('Invalid image URL')

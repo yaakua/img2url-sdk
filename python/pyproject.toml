@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 [project]
 name = "img2url-net"
-version = "0.1.0"
+version = "0.1.1"
 description = "Python client for img2url.net image hosting"
 requires-python = ">=3.10"
 dependencies = ["requests>=2.32"]

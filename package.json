@@ -1,6 +1,6 @@
 {
   "name": "img2url-net",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Upload images to img2url.net, embed in Markdown and send images to Notion",
   "homepage": "https://img2url.net/",
   "license": "MIT",

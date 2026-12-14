@@ -2,7 +2,7 @@
   "name": "img2url-net",
   "displayName": "img2url.net for Markdown",
   "publisher": "img2url-net",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Upload a local image to img2url.net and insert a Markdown link",
   "homepage": "https://img2url.net/",
   "license": "MIT",
